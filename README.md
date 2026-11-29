@@ -10,7 +10,7 @@ npm run build
 npm run serve
 ```
 
-Open http://localhost:8080/. Demo link: not public yet. It is added here when the demo site is live.
+Open http://localhost:8080/. Live demo (the sample deck in `slides/`): https://tilesbuttons.github.io/tilesDeck/
 
 ## Depends on tilesAndButtons
 

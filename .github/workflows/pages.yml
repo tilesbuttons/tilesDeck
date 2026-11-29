@@ -1,0 +1,46 @@
+name: pages
+
+# Used in the public tilesDeck repository. GitHub ignores this file inside the LifeStyle
+# monorepo. It builds the sample deck in slides/ and publishes dist/ to GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  pages: write
+  id-token: write
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  # Upload and deploy are separate jobs: in one job, deploy-pages can miss the artifact
+  # that was just uploaded (seen on the first runs, 2026-11-28).
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      # Mermaid diagrams render in headless Chromium at build time.
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
