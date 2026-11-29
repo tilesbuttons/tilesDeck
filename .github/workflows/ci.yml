@@ -1,7 +1,6 @@
 name: tests
 
-# Used once tilesDeck is its own repository. GitHub ignores this file inside the
-# LifeStyle monorepo, where the root workflows run its tests.
+# Runs the tests on every push and pull request.
 on:
   push:
     branches: [main]

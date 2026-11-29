@@ -40,11 +40,9 @@ A deck is a folder of slides (`*.md`, optional `deck.json`); tilesDeck compiles 
 node bin/build.js <deck folder> <out folder> --title "<Title>"
 ```
 
-Monorepo only: in the maintainers' main repository a project's own deck lives in `projects/<project>/decks/<name>/`, and the same commands are run from the monorepo root with the `projects/tilesDeck/` prefix (`node projects/tilesDeck/bin/build.js ...`).
-
 Check any built deck for slides taller than the screen: `node bin/check-overflow.js <built dir>` (warns only; `--strict` exits 1). It needs Playwright's Chromium (`npx playwright install chromium`).
 
-`dist/` is git-ignored (in the monorepo also `projects/*/decks/*/dist/`). The standard deck has 6 slides: problem, principle, live demo, how it works, tradeoffs, gaps and next.
+`dist/` is git-ignored.
 
 ### Front matter fields
 
@@ -171,50 +169,52 @@ a { color: red; }
 - Size: code is 0.8em of body text. A block never exceeds the slide width; a long line scrolls inside its block, never the page. Keep snippets short.
 - Not supported: line highlighting, diffs, copy buttons.
 
-### Deploying to GitHub Pages (maintainers)
+### Deploying to GitHub Pages
 
-Monorepo only: the workflow `.github/workflows/tilesdeck-pages.yml` lives in the maintainers' main repository, not in this folder. It tests and builds on every PR and push touching this folder. Deploying needs:
+The workflow `.github/workflows/pages.yml` runs on every push to `main`. It installs, builds `slides/` and deploys `dist/` to https://tilesbuttons.github.io/tilesDeck/. You can also start it by hand from the Actions tab. To use it in your own fork:
 
-1. **Settings → Pages → Source: GitHub Actions.** Note: Pages on a private repo requires a paid GitHub plan, and the published site is public.
-2. **Settings → Secrets and variables → Actions → Variables:** add `PAGES_ENABLED` = `true`. Until then the deploy job is skipped, so `main` stays green.
-3. Optional: **Settings → Environments → github-pages → Required reviewers** to approve each deploy.
-4. Re-run the workflow (Actions → tilesDeck → Pages → Run workflow).
+1. Open Settings, then Pages, and set Source to GitHub Actions.
+2. Push to `main`, or run the workflow by hand.
+
+Optional: under Settings, Environments, github-pages, add required reviewers to approve each deploy.
 
 ## Scope
 
-A small CLI turns markdown into a deck: one static HTML page per slide, laid out on the tilesAndButtons tile grid, navigated with direction-aware View Transitions. The first real application of the framework; anything the deck needs that is generic (navigation, overview, popovers, tokens) goes into tilesAndButtons, not here.
+A small CLI turns markdown into a deck. The output is one static HTML page per slide, laid out on the tilesAndButtons tile grid and navigated with direction-aware View Transitions. Anything generic, such as navigation, popovers and tokens, lives in tilesAndButtons.
 
 ## How it works
 
 ```
-slides (*.md) + deck.json  ──►  tilesdeck build  ──►  dist/
-                                                       index.html        (tile 0-0)
-                                                       page0-1.html …    (one per slide)
-                                                       sitemap.json
-                                                       manifest.webmanifest, sw.js
+slides (*.md) + deck.json  ──►  build  ──►  dist/
+                                              index.html        (start tile, 0-0 by default)
+                                              page0-1.html …    (one per slide)
+                                              print.html
+                                              sitemap.json
+                                              deck.css, deck.js
+                                              assets/           (theme.css, theme.js, swipe.js)
 ```
 
-- **Build time:** markdown parsing and visualization run in Node. Output is plain HTML + CSS + framework components.
-- **Run time:** only tilesAndButtons, no markdown or rendering libraries in the browser.
+- Build time: markdown parsing, code highlighting and diagram rendering run in Node. The output is plain HTML, CSS and tilesAndButtons files.
+- Run time: only tilesAndButtons and a small `deck.js`. No markdown, highlighting or diagram library runs in the browser.
+- Source layout: one markdown file per slide, plus an optional `deck.json` for deck-wide settings.
 
-## Slide positions: metadata, not syntax
+## Slide positions
 
 Grid placement is data, so content and layout stay separate.
 
-**Per-slide metadata** (front matter at the top of each slide file):
+Per-slide metadata goes in front matter at the top of each slide file:
 
 ```markdown
 ---
-tile: 1-0          # row-col on the grid
+tile: 1-0
 title: Architecture
 theme: inverse
 ---
 
 # Architecture
-…
 ```
 
-**External config** (`deck.json`, next to the slides) sets deck-wide values. A slide's own front matter wins for `nav`.
+An optional `deck.json` next to the slides sets deck-wide values. A slide's own front matter wins for `nav`.
 
 ```json
 {
@@ -226,8 +226,6 @@ theme: inverse
 ```
 
 Positions come only from each slide's `tile` field. Slides without `tile` are placed left to right in file-name order.
-
-Source layout: **one markdown file per slide** (decided 2026-11-07). A single-file mode may come later if needed.
 
 ## Mermaid diagrams
 
@@ -244,33 +242,33 @@ The build renders each diagram twice, light and dark, in headless Chromium. The 
 
 ## Features
 
-**MVP** (approved 2026-11-07):
-- Arrow keys and on-screen direction links (done); swipe navigation on touch screens (done); theming through `data-theme` / `data-space` tokens (done).
-- Overview mode: map menu on every slide (done, see above); a full-screen zoomed overview may follow.
+What works today:
+
+- Arrow keys, swipe on touch screens and on-screen direction links.
+- Theming through `data-theme` and `data-space` tokens, with a light, dark and auto control.
+- A map menu on every slide, and a Home button.
 - Presenter notes in a `popover`.
-- Print / PDF via print stylesheet.
+- Print and PDF through `print.html`.
+- Code highlighting at build time and Mermaid diagrams as inline SVG.
+- Links that survive moving slides, and pretty links for hosts that strip `.html`.
 
-**Later:**
-- Presenter view in a second window.
-- Prerender neighboring tiles via Speculation Rules.
-- Installable + offline via the framework's service worker.
-- Single-file export for emailing decks (print-to-PDF covers this for now).
+Not yet:
 
-## Build-time libraries (candidates, all MIT)
+- A full-screen zoomed overview.
+- A presenter view in a second window.
+- Prerendering neighboring slides with Speculation Rules.
+- Installable and offline use.
+- Single-file export. Print to PDF covers sharing for now.
 
-| Need | Candidate | Notes |
-|------|-----------|-------|
-| Markdown parsing | markdown-it | Fast, plugin ecosystem; micromark if strict CommonMark matters |
-| Front matter | gray-matter, or a 20-line parser | Prefer in-house if trivial |
-| Code highlighting | Shiki | Highlights at build time, zero runtime JS |
-| Math | KaTeX | Rendered to static HTML at build time |
-| Diagrams | Mermaid | Pre-render to SVG at build time (decided; needs a headless browser in the build) |
+## Build-time libraries
 
-## Decisions (2026-11-07)
+| Need | Library | Notes |
+|------|---------|-------|
+| Markdown parsing | markdown-it | |
+| Front matter | Own parser in `src/build.js` | A short parser for `key: value` lines |
+| Code highlighting | Shiki | Highlights at build time, no runtime JavaScript |
+| Diagrams | Mermaid, with Playwright's Chromium | Renders to SVG at build time |
 
-- Slide source: one markdown file per slide, optional `deck.json` for positions.
-- Mermaid: pre-rendered to SVG at build time; no diagram library in the browser.
-- Single-file export: later, not in the MVP.
 ## Releasing
 
 Releases are made from the maintainers' main repository. Open a PR here. Maintainers handle changesets and versions.

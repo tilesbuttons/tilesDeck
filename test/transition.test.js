@@ -1,6 +1,6 @@
 // Browser test: every arrow-key move gets the matching slide-* view transition type.
 // `pagereveal` fires before first render, so the direction handler must be render-blocking
-// (inline in <head>), not in the deferred deck.js (issue #84). Skipped without a Chromium.
+// (inline in <head>), not in the deferred deck.js. Skipped without a Chromium.
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync} from 'node:fs';
@@ -108,7 +108,7 @@ test('every arrow-key move gets its slide-* transition type', async (t) => {
 });
 
 // Cloudflare Pages drops `.html` with a 308. A pretty-link build must keep the direction types
-// and must not abort the transition with an InvalidStateError (issue #222).
+// and must not abort the transition with an InvalidStateError.
 test('pretty links behind Cloudflare-style 308 redirects: right slide-* type, no page errors', async (t) => {
   if (!chromium) return t.skip('playwright is not installed');
   let browser;
