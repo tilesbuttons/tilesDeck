@@ -21,4 +21,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      # Mermaid diagrams and the browser tests need Chromium.
+      - run: npx playwright install --with-deps chromium
       - run: npm test
