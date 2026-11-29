@@ -152,11 +152,19 @@ Navigation: arrow keys, or the neighbor links at the bottom of each slide (which
 
 Fenced code blocks are highlighted at build time with [Shiki](https://shiki.style) (`src/highlight.js`). Nothing is added to the pages at runtime: no Shiki JavaScript, only `<span>` tokens and CSS.
 
+To highlight code on a slide, write a fenced block and name the language after the opening backticks. In the slide's Markdown:
+
 ````markdown
 ```css
 a { color: red; }
 ```
 ````
+
+On the slide it shows as a highlighted block:
+
+```css
+a { color: red; }
+```
 
 - Languages: `css`, `html`, `js` (also `javascript`, `mjs`), `json`, `sh` (also `bash`, `shell`, `zsh`). Any other or missing language renders as a plain block.
 - Light and dark: each token carries both colors as CSS variables (`--shiki-light`, `--shiki-dark`, from the `github-light` and `github-dark` themes). `deck.css` picks one with `light-dark()`, so the code follows the resolved color scheme of the slide it sits in: the deck theme control, a slide's `theme:` front matter, and `data-theme="inverse"` sections all flip correctly. The block background is the deck's own `--deck-code-bg`.
