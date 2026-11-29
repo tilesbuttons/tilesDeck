@@ -1,0 +1,37 @@
+{
+  "name": "@tilesbuttons/tilesdeck",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Markdown to interactive tile decks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tilesbuttons/tilesDeck.git"
+  },
+  "homepage": "https://tilesbuttons.github.io/tilesDeck/",
+  "bugs": {
+    "url": "https://github.com/tilesbuttons/tilesDeck/issues"
+  },
+  "type": "module",
+  "bin": {
+    "tilesdeck": "bin/build.js"
+  },
+  "scripts": {
+    "build": "node bin/build.js slides dist",
+    "serve": "node bin/serve.js dist 8080",
+    "check:overflow": "node bin/check-overflow.js dist",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@tilesbuttons/components": "^0.1.0",
+    "@tilesbuttons/theme": "^0.1.0",
+    "markdown-it": "^14.1.0",
+    "shiki": "^4.6.0"
+  },
+  "devDependencies": {
+    "mermaid": "^11.12.0",
+    "playwright": "^1.65.0"
+  }
+}
